@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auxilio de Mira by Skillz</title>
+<style>
+body {
+    margin:0;
+    font-family: Arial, sans-serif;
+    background:#0a0a0a;
+    color:#fff;
+    overflow-x:hidden;
+    text-align:center;
+}
+.container {
+    max-width:600px;
+    margin:50px auto;
+    padding:20px;
+    background:#1a1a1a;
+    border-radius:12px;
+    box-shadow:0 0 20px #ff2e2e;
+}
+h1{color:#ff2e2e; margin-bottom:30px; font-size:28px;}
+button{
+    width:45%;
+    padding:12px;
+    margin:10px 5px;
+    border:none;
+    border-radius:10px;
+    background:#ff2e2e;
+    color:#fff;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+    box-shadow:0 0 10px #ff2e2e;
+    transition: all 0.3s ease;
+}
+button:hover{
+    background:#ff1a1a;
+    box-shadow:0 0 20px #ff2e2e;
+}
+#applyBtn{width:95%; margin-top:20px; background:#00aaff; box-shadow:0 0 10px #00aaff;}
+#applyBtn:hover{background:#0088cc; box-shadow:0 0 20px #00aaff;}
+#successMessage{
+    margin-top:20px;
+    padding:15px;
+    background:#111;
+    border:2px solid #ff2e2e;
+    border-radius:10px;
+    display:none;
+    color:#ff2e2e;
+    font-weight:bold;
+    font-size:18px;
+}
+/* Fondo animado LED */
+body::before {
+    content:'';
+    position:fixed;
+    top:0; left:0;
+    width:200%; height:200%;
+    background: repeating-linear-gradient(
+        45deg,
+        rgba(255,46,46,0.05) 0px,
+        rgba(255,46,46,0.05) 2px,
+        transparent 2px,
+        transparent 20px
+    );
+    animation: moveBg 20s linear infinite;
+    z-index:-1;
+}
+@keyframes moveBg {0% {transform: translate(0,0);}100% {transform: translate(-50%,-50%);}}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Auxilio de Mira by Skillz</h1>
+
+    <!-- Opciones -->
+    <button onclick="toggleOption(this)">Reducir Lag</button>
+    <button onclick="toggleOption(this)">Aumentar Precisión</button>
+    <button onclick="toggleOption(this)">Injertar</button>
+    <button onclick="toggleOption(this)">Regedit</button>
+    <button onclick="toggleOption(this)">No Recoil</button>
+
+    <!-- Botón para abrir Free Fire -->
+    <a href="https://play.google.com/store/apps/details?id=com.dts.freefireth" target="_blank">
+        <button style="background:#00aaff; box-shadow:0 0 10px #00aaff; width:95%; margin-top:15px;">Abrir Free Fire</button>
+    </a>
+
+    <!-- Botón aplicar -->
+    <button id="applyBtn" onclick="applyAuxilio()">APLICAR</button>
+
+    <!-- Mensaje éxito -->
+    <div id="successMessage">APLICADO EXITOSAMENTE</div>
+</div>
+
+<script>
+let selectedOptions = [];
+
+function toggleOption(btn){
+    const option = btn.innerText;
+    if(selectedOptions.includes(option)){
+        selectedOptions = selectedOptions.filter(o=>o!==option);
+        btn.style.boxShadow="0 0 10px #ff2e2e";
+    } else {
+        selectedOptions.push(option);
+        btn.style.boxShadow="0 0 20px #00ff00";
+    }
+}
+
+function applyAuxilio(){
+    if(selectedOptions.length === 0){
+        alert("Selecciona al menos una opción antes de aplicar");
+        return;
+    }
+    const success = document.getElementById("successMessage");
+    success.style.display = "block";
+    success.innerText = "APLICADO EXITOSAMENTE";
+    // Aquí puedes agregar más lógica si quieres que las opciones tengan efecto
+}
+</script>
+</body>
+</html>
