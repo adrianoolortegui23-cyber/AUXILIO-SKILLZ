@@ -3,101 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Auxilio de Mira by Skillz</title>
+<title>Auxilio by Skillz</title>
 <style>
 body {
     margin:0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background:#000;
     color:#fff;
     text-align:center;
-    position:relative;
     overflow:hidden;
-    background:#000;
+    position:relative;
 }
 
-/* Fondo geométrico blanco */
-body::before {
-    content:'';
+/* Fondo geométrico animado */
+.canvas-bg {
     position:fixed;
     top:0; left:0;
-    width:200%; height:200%;
-    background: repeating-linear-gradient(
-        45deg,
-        #fff 0px,
-        #fff 2px,
-        transparent 2px,
-        transparent 25px
-    );
-    animation: moveBg 20s linear infinite;
+    width:100%; height:100%;
     z-index:-1;
-    opacity:0.1;
 }
-@keyframes moveBg {0% {transform: translate(0,0);} 100% {transform: translate(-50%,-50%);}}
 
-.container {
-    max-width:650px;
+/* Login */
+#loginContainer {
+    max-width:400px; 
+    margin:100px auto; 
+    background:#111; 
+    padding:30px; 
+    border-radius:15px; 
+    box-shadow:0 0 20px #ff2e2e;
+}
+input[type=text], input[type=password]{
+    width:100%; 
+    padding:12px; 
+    margin:10px 0; 
+    border:none; 
+    border-radius:10px; 
+    background:#222; 
+    color:#fff;
+}
+button{
+    width:90%; 
+    padding:14px; 
+    margin:10px 0; 
+    border:none; 
+    border-radius:12px; 
+    background:#ff2e2e; 
+    color:#fff; 
+    font-weight:bold; 
+    font-size:16px; 
+    cursor:pointer; 
+    transition: all 0.3s ease;
+}
+button:hover{
+    background:#cc0000;
+    transform:scale(1.03);
+}
+
+/* Panel principal */
+#mainContainer{
+    display:none;
+    max-width:700px;
     margin:50px auto;
     padding:30px;
     background:#111;
     border-radius:15px;
-    box-shadow:0 0 30px #ff2e2e, 0 0 60px #ff2e2e inset;
+    box-shadow:0 0 30px #ff2e2e inset;
 }
+
 h1{
     color:#ff2e2e;
-    font-size:32px;
-    margin-bottom:30px;
-    text-shadow:0 0 10px #ff2e2e,0 0 20px #ff6666;
+    font-size:45px;
+    margin-bottom:20px;
+    text-shadow:0 0 15px #ff2e2e;
 }
-button, input[type="file"]{
-    width:45%;
-    padding:14px;
-    margin:10px 5px;
-    border:none;
-    border-radius:12px;
+.tiktok{
+    margin-top:20px;
+    font-size:18px;
+    color:#fff;
+    opacity:0.8;
+}
+
+/* Tabla */
+table{
+    width:90%;
+    margin:20px auto;
+    border-collapse: collapse;
+    background:#222;
+    border-radius:10px;
+    overflow:hidden;
+    transition: all 0.5s ease;
+}
+th, td{
+    padding:12px;
+    border-bottom:1px solid #333;
+}
+th{
     background:#ff2e2e;
     color:#fff;
-    font-weight:bold;
+    font-size:18px;
+}
+td{
+    text-align:center;
     font-size:16px;
-    cursor:pointer;
-    box-shadow:0 0 15px #ff2e2e,0 0 30px #ff6666 inset;
     transition: all 0.3s ease;
 }
-button:hover{
-    background:#aa0000;
-    box-shadow:0 0 25px #ff2e2e,0 0 50px #ff6666 inset;
-    transform:scale(1.05);
-}
-#applyBtn{
-    width:95%;
-    margin-top:20px;
-    background:#aa0000;
-    box-shadow:0 0 15px #ff2e2e,0 0 30px #ff6666 inset;
-}
-#applyBtn:hover{
-    background:#ff0000;
-    box-shadow:0 0 30px #ff2e2e,0 0 60px #ff6666 inset;
-}
-#successMessage{
-    margin-top:20px;
-    padding:18px;
-    background:#111;
-    border:2px solid #ff2e2e;
-    border-radius:12px;
-    display:none;
-    color:#ff2e2e;
-    font-weight:bold;
-    font-size:20px;
-    text-shadow:0 0 8px #ff2e2e,0 0 15px #ff6666;
-    animation: fadeIn 1s ease forwards;
-}
-@keyframes fadeIn {0%{opacity:0;}100%{opacity:1;}}
-
-/* Login */
-#loginContainer{max-width:400px; margin:50px auto; background:#111; padding:30px; border-radius:15px; box-shadow:0 0 20px #ff2e2e;}
-input[type=text], input[type=password]{width:100%; padding:12px; margin:10px 0; border:none; border-radius:10px; background:#222; color:#fff;}
 </style>
 </head>
 <body>
+
+<canvas class="canvas-bg"></canvas>
 
 <!-- Login -->
 <div id="loginContainer">
@@ -109,30 +123,39 @@ input[type=text], input[type=password]{width:100%; padding:12px; margin:10px 0; 
 </div>
 
 <!-- Panel principal -->
-<div id="mainContainer" class="container">
-    <h1>Auxilio de Mira by Skillz</h1>
+<div id="mainContainer">
+    <h1>AUXILIO BY SKILLZ</h1>
+    
+    <!-- Botones -->
+    <button onclick="selectOption(this)">Reducir Lag</button>
+    <button onclick="selectOption(this)">Aumentar Precisión</button>
+    <button onclick="selectOption(this)">Injertar</button>
+    <button onclick="selectOption(this)">Regedit</button>
+    <button onclick="selectOption(this)">No Recoil</button>
 
-    <!-- Opciones -->
-    <button onclick="toggleOption(this)">Reducir Lag</button>
-    <button onclick="toggleOption(this)">Aumentar Precisión</button>
-    <button onclick="toggleOption(this)">Injertar</button>
-    <button onclick="toggleOption(this)">Regedit</button>
-    <button onclick="toggleOption(this)">No Recoil</button>
+    <!-- Aplicar -->
+    <button onclick="applyOptions()" id="applyBtn">APLICAR</button>
 
-    <!-- Subir archivo -->
-    <input type="file" id="fileInput" />
+    <!-- Tabla de resultados -->
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>Opción</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
 
-    <!-- Aplicar opciones -->
-    <button id="applyBtn" onclick="applyAuxilio()">APLICAR</button>
-
-    <!-- Mensaje de éxito -->
-    <div id="successMessage">APLICADO EXITOSAMENTE</div>
+    <!-- TikTok -->
+    <div class="tiktok">@skillz_fff</div>
 </div>
 
 <script>
-// Login simple
-const USER = "skillz";
-const PASS = "fff";
+// Login
+const USER = "SKILLZ";
+const PASS = "SKZ";
 function login(){
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
@@ -140,39 +163,79 @@ function login(){
     if(username===USER && password===PASS){
         document.getElementById("loginContainer").style.display="none";
         document.getElementById("mainContainer").style.display="block";
-    } else { errorMsg.style.display="block"; }
+    } else {
+        errorMsg.style.display="block";
+    }
 }
 
-// Opciones
+// Botones
 let selectedOptions=[];
-function toggleOption(btn){
+function selectOption(btn){
     const option = btn.innerText;
     if(selectedOptions.includes(option)){
         selectedOptions = selectedOptions.filter(o=>o!==option);
-        btn.style.boxShadow="0 0 15px #ff2e2e,0 0 30px #ff6666 inset";
+        btn.style.boxShadow="0 0 0 #000";
     } else {
         selectedOptions.push(option);
-        btn.style.boxShadow="0 0 25px #00ff00,0 0 50px #66ff66 inset";
+        btn.style.boxShadow="0 0 10px #00ff00";
     }
 }
 
 // Aplicar
-function applyAuxilio(){
+function applyOptions(){
     if(selectedOptions.length===0){alert("Selecciona al menos una opción"); return;}
-    const success = document.getElementById("successMessage");
-    success.style.display="block";
-    // Guardar archivo si se subió
-    const fileInput = document.getElementById("fileInput");
-    if(fileInput.files.length>0){
-        const file = fileInput.files[0];
-        const reader = new FileReader();
-        reader.onload = function(e){
-            localStorage.setItem("userFile", e.target.result);
-            console.log("Archivo guardado en localStorage");
-        };
-        reader.readAsDataURL(file);
-    }
+    const tbody = document.getElementById("resultTable").querySelector("tbody");
+    tbody.innerHTML="";
+    selectedOptions.forEach(opt=>{
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td"); td1.innerText=opt;
+        const td2 = document.createElement("td"); td2.innerText="Aplicado";
+        tr.appendChild(td1); tr.appendChild(td2);
+        tbody.appendChild(tr);
+    });
 }
+
+// Fondo geométrico animado
+const canvas = document.querySelector(".canvas-bg");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let lines = [];
+for(let i=0;i<50;i++){
+    lines.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        vx: (Math.random()-0.5)*0.5,
+        vy: (Math.random()-0.5)*0.5,
+        length: Math.random()*100+50
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.lineWidth = 2;
+    lines.forEach(l=>{
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y);
+        ctx.lineTo(l.x + l.length, l.y + l.length);
+        ctx.stroke();
+
+        l.x += l.vx;
+        l.y += l.vy;
+
+        if(l.x>canvas.width || l.x<-l.length) l.vx*=-1;
+        if(l.y>canvas.height || l.y<-l.length) l.vy*=-1;
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
 </script>
 
 </body>
