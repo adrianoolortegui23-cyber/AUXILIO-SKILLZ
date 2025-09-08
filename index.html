@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Auxilio by Skillz</title>
+<title>Auxilio by Skillz - Panel</title>
 <style>
 body {
     margin:0;
@@ -16,52 +16,15 @@ body {
 }
 
 /* Fondo geométrico animado */
-.canvas-bg {
+canvas {
     position:fixed;
     top:0; left:0;
     width:100%; height:100%;
     z-index:-1;
 }
 
-/* Login */
-#loginContainer {
-    max-width:400px; 
-    margin:100px auto; 
-    background:#111; 
-    padding:30px; 
-    border-radius:15px; 
-    box-shadow:0 0 20px #ff2e2e;
-}
-input[type=text], input[type=password]{
-    width:100%; 
-    padding:12px; 
-    margin:10px 0; 
-    border:none; 
-    border-radius:10px; 
-    background:#222; 
-    color:#fff;
-}
-button{
-    width:90%; 
-    padding:14px; 
-    margin:10px 0; 
-    border:none; 
-    border-radius:12px; 
-    background:#ff2e2e; 
-    color:#fff; 
-    font-weight:bold; 
-    font-size:16px; 
-    cursor:pointer; 
-    transition: all 0.3s ease;
-}
-button:hover{
-    background:#cc0000;
-    transform:scale(1.03);
-}
-
 /* Panel principal */
 #mainContainer{
-    display:none;
     max-width:700px;
     margin:50px auto;
     padding:30px;
@@ -73,25 +36,51 @@ button:hover{
 h1{
     color:#ff2e2e;
     font-size:45px;
-    margin-bottom:20px;
-    text-shadow:0 0 15px #ff2e2e;
-}
-.tiktok{
-    margin-top:20px;
-    font-size:18px;
-    color:#fff;
-    opacity:0.8;
+    margin-bottom:30px;
+    text-shadow:0 0 15px #ff2e2e,0 0 25px #ff6666;
 }
 
-/* Tabla */
+/* Botones de opciones */
+.option-btn{
+    width:90%;
+    max-width:300px;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:12px;
+    background:#ff2e2e;
+    color:#fff;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+    transition: all 0.2s ease;
+}
+.option-btn.selected{
+    background:#cc0000;
+}
+
+/* Aplicar */
+#applyBtn{
+    margin-top:20px;
+}
+
+/* Slider FPS */
+.fps-container{
+    margin:20px 0;
+    font-size:16px;
+}
+.fps-container input[type=range]{
+    width:80%;
+}
+
+/* Tabla de resultados */
 table{
     width:90%;
-    margin:20px auto;
+    margin:30px auto;
     border-collapse: collapse;
     background:#222;
     border-radius:10px;
     overflow:hidden;
-    transition: all 0.5s ease;
 }
 th, td{
     padding:12px;
@@ -105,36 +94,39 @@ th{
 td{
     text-align:center;
     font-size:16px;
-    transition: all 0.3s ease;
+}
+
+/* TikTok */
+.tiktok{
+    margin-top:20px;
+    font-size:18px;
+    color:#fff;
+    opacity:0.8;
 }
 </style>
 </head>
 <body>
 
-<canvas class="canvas-bg"></canvas>
+<canvas id="bgCanvas"></canvas>
 
-<!-- Login -->
-<div id="loginContainer">
-    <h2>Iniciar Sesión</h2>
-    <input type="text" id="username" placeholder="Usuario">
-    <input type="password" id="password" placeholder="Contraseña">
-    <button onclick="login()">Ingresar</button>
-    <p id="errorMsg" style="color:red; display:none;">Usuario o contraseña incorrectos</p>
-</div>
-
-<!-- Panel principal -->
 <div id="mainContainer">
     <h1>AUXILIO BY SKILLZ</h1>
     
-    <!-- Botones -->
-    <button onclick="selectOption(this)">Reducir Lag</button>
-    <button onclick="selectOption(this)">Aumentar Precisión</button>
-    <button onclick="selectOption(this)">Injertar</button>
-    <button onclick="selectOption(this)">Regedit</button>
-    <button onclick="selectOption(this)">No Recoil</button>
+    <!-- Botones de opciones -->
+    <button class="option-btn" onclick="toggleOption(this)">Reducir Lag</button>
+    <button class="option-btn" onclick="toggleOption(this)">Aumentar Precisión</button>
+    <button class="option-btn" onclick="toggleOption(this)">Injertar</button>
+    <button class="option-btn" onclick="toggleOption(this)">Regedit</button>
+    <button class="option-btn" onclick="toggleOption(this)">No Recoil</button>
 
-    <!-- Aplicar -->
-    <button onclick="applyOptions()" id="applyBtn">APLICAR</button>
+    <!-- FPS -->
+    <div class="fps-container">
+        <label for="fpsRange">FPS: <span id="fpsValue">60</span></label><br>
+        <input type="range" id="fpsRange" min="60" max="120" step="10" value="60" oninput="updateFPS(this.value)">
+    </div>
+
+    <!-- Botón aplicar -->
+    <button id="applyBtn" onclick="applyOptions()">APLICAR</button>
 
     <!-- Tabla de resultados -->
     <table id="resultTable">
@@ -144,8 +136,7 @@ td{
                 <th>Estado</th>
             </tr>
         </thead>
-        <tbody>
-        </tbody>
+        <tbody></tbody>
     </table>
 
     <!-- TikTok -->
@@ -153,32 +144,24 @@ td{
 </div>
 
 <script>
-// Login
-const USER = "SKILLZ";
-const PASS = "SKZ";
-function login(){
-    const username = document.getElementById("username").value;
-    const password = document.getElementById("password").value;
-    const errorMsg = document.getElementById("errorMsg");
-    if(username===USER && password===PASS){
-        document.getElementById("loginContainer").style.display="none";
-        document.getElementById("mainContainer").style.display="block";
-    } else {
-        errorMsg.style.display="block";
-    }
-}
+// Opciones seleccionadas
+let selectedOptions = [];
+let fps = 60;
 
-// Botones
-let selectedOptions=[];
-function selectOption(btn){
+function toggleOption(btn){
     const option = btn.innerText;
     if(selectedOptions.includes(option)){
         selectedOptions = selectedOptions.filter(o=>o!==option);
-        btn.style.boxShadow="0 0 0 #000";
+        btn.classList.remove("selected");
     } else {
         selectedOptions.push(option);
-        btn.style.boxShadow="0 0 10px #00ff00";
+        btn.classList.add("selected");
     }
+}
+
+function updateFPS(value){
+    fps = value;
+    document.getElementById("fpsValue").innerText = fps;
 }
 
 // Aplicar
@@ -193,10 +176,17 @@ function applyOptions(){
         tr.appendChild(td1); tr.appendChild(td2);
         tbody.appendChild(tr);
     });
+    // Agregar FPS
+    const trFps = document.createElement("tr");
+    const tdFps = document.createElement("td"); tdFps.innerText="FPS";
+    const tdFpsVal = document.createElement("td"); tdFpsVal.innerText=fps;
+    trFps.appendChild(tdFps);
+    trFps.appendChild(tdFpsVal);
+    tbody.appendChild(trFps);
 }
 
 // Fondo geométrico animado
-const canvas = document.querySelector(".canvas-bg");
+const canvas = document.getElementById("bgCanvas");
 const ctx = canvas.getContext("2d");
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
@@ -214,7 +204,7 @@ for(let i=0;i<50;i++){
 
 function animate(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.strokeStyle = "rgba(255,255,255,0.1)";
+    ctx.strokeStyle = "rgba(255,46,46,0.1)";
     ctx.lineWidth = 2;
     lines.forEach(l=>{
         ctx.beginPath();
@@ -230,6 +220,7 @@ function animate(){
     });
     requestAnimationFrame(animate);
 }
+
 animate();
 
 window.addEventListener('resize',()=>{
