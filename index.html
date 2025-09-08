@@ -7,53 +7,15 @@
 <style>
 body {
     margin:0;
-    font-family: Arial, sans-serif;
-    background:#0a0a0a;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color:#fff;
-    overflow-x:hidden;
     text-align:center;
+    position:relative;
+    overflow:hidden;
+    background:#000;
 }
-.container {
-    max-width:600px;
-    margin:50px auto;
-    padding:20px;
-    background:#1a1a1a;
-    border-radius:12px;
-    box-shadow:0 0 20px #ff2e2e;
-}
-h1{color:#ff2e2e; margin-bottom:30px; font-size:28px;}
-button{
-    width:45%;
-    padding:12px;
-    margin:10px 5px;
-    border:none;
-    border-radius:10px;
-    background:#ff2e2e;
-    color:#fff;
-    font-weight:bold;
-    font-size:16px;
-    cursor:pointer;
-    box-shadow:0 0 10px #ff2e2e;
-    transition: all 0.3s ease;
-}
-button:hover{
-    background:#ff1a1a;
-    box-shadow:0 0 20px #ff2e2e;
-}
-#applyBtn{width:95%; margin-top:20px; background:#00aaff; box-shadow:0 0 10px #00aaff;}
-#applyBtn:hover{background:#0088cc; box-shadow:0 0 20px #00aaff;}
-#successMessage{
-    margin-top:20px;
-    padding:15px;
-    background:#111;
-    border:2px solid #ff2e2e;
-    border-radius:10px;
-    display:none;
-    color:#ff2e2e;
-    font-weight:bold;
-    font-size:18px;
-}
-/* Fondo animado LED */
+
+/* Fondo geométrico blanco */
 body::before {
     content:'';
     position:fixed;
@@ -61,19 +23,93 @@ body::before {
     width:200%; height:200%;
     background: repeating-linear-gradient(
         45deg,
-        rgba(255,46,46,0.05) 0px,
-        rgba(255,46,46,0.05) 2px,
+        #fff 0px,
+        #fff 2px,
         transparent 2px,
-        transparent 20px
+        transparent 25px
     );
     animation: moveBg 20s linear infinite;
     z-index:-1;
+    opacity:0.1;
 }
-@keyframes moveBg {0% {transform: translate(0,0);}100% {transform: translate(-50%,-50%);}}
+@keyframes moveBg {0% {transform: translate(0,0);} 100% {transform: translate(-50%,-50%);}}
+
+.container {
+    max-width:650px;
+    margin:50px auto;
+    padding:30px;
+    background:#111;
+    border-radius:15px;
+    box-shadow:0 0 30px #ff2e2e, 0 0 60px #ff2e2e inset;
+}
+h1{
+    color:#ff2e2e;
+    font-size:32px;
+    margin-bottom:30px;
+    text-shadow:0 0 10px #ff2e2e,0 0 20px #ff6666;
+}
+button, input[type="file"]{
+    width:45%;
+    padding:14px;
+    margin:10px 5px;
+    border:none;
+    border-radius:12px;
+    background:#ff2e2e;
+    color:#fff;
+    font-weight:bold;
+    font-size:16px;
+    cursor:pointer;
+    box-shadow:0 0 15px #ff2e2e,0 0 30px #ff6666 inset;
+    transition: all 0.3s ease;
+}
+button:hover{
+    background:#aa0000;
+    box-shadow:0 0 25px #ff2e2e,0 0 50px #ff6666 inset;
+    transform:scale(1.05);
+}
+#applyBtn{
+    width:95%;
+    margin-top:20px;
+    background:#aa0000;
+    box-shadow:0 0 15px #ff2e2e,0 0 30px #ff6666 inset;
+}
+#applyBtn:hover{
+    background:#ff0000;
+    box-shadow:0 0 30px #ff2e2e,0 0 60px #ff6666 inset;
+}
+#successMessage{
+    margin-top:20px;
+    padding:18px;
+    background:#111;
+    border:2px solid #ff2e2e;
+    border-radius:12px;
+    display:none;
+    color:#ff2e2e;
+    font-weight:bold;
+    font-size:20px;
+    text-shadow:0 0 8px #ff2e2e,0 0 15px #ff6666;
+    animation: fadeIn 1s ease forwards;
+}
+@keyframes fadeIn {0%{opacity:0;}100%{opacity:1;}}
+
+/* Login */
+#loginContainer{max-width:400px; margin:50px auto; background:#111; padding:30px; border-radius:15px; box-shadow:0 0 20px #ff2e2e;}
+input[type=text], input[type=password]{width:100%; padding:12px; margin:10px 0; border:none; border-radius:10px; background:#222; color:#fff;}
 </style>
 </head>
 <body>
-<div class="container">
+
+<!-- Login -->
+<div id="loginContainer">
+    <h2>Iniciar Sesión</h2>
+    <input type="text" id="username" placeholder="Usuario">
+    <input type="password" id="password" placeholder="Contraseña">
+    <button onclick="login()">Ingresar</button>
+    <p id="errorMsg" style="color:red; display:none;">Usuario o contraseña incorrectos</p>
+</div>
+
+<!-- Panel principal -->
+<div id="mainContainer" class="container">
     <h1>Auxilio de Mira by Skillz</h1>
 
     <!-- Opciones -->
@@ -83,42 +119,61 @@ body::before {
     <button onclick="toggleOption(this)">Regedit</button>
     <button onclick="toggleOption(this)">No Recoil</button>
 
-    <!-- Botón para abrir Free Fire -->
-    <a href="https://play.google.com/store/apps/details?id=com.dts.freefireth" target="_blank">
-        <button style="background:#00aaff; box-shadow:0 0 10px #00aaff; width:95%; margin-top:15px;">Abrir Free Fire</button>
-    </a>
+    <!-- Subir archivo -->
+    <input type="file" id="fileInput" />
 
-    <!-- Botón aplicar -->
+    <!-- Aplicar opciones -->
     <button id="applyBtn" onclick="applyAuxilio()">APLICAR</button>
 
-    <!-- Mensaje éxito -->
+    <!-- Mensaje de éxito -->
     <div id="successMessage">APLICADO EXITOSAMENTE</div>
 </div>
 
 <script>
-let selectedOptions = [];
+// Login simple
+const USER = "skillz";
+const PASS = "fff";
+function login(){
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const errorMsg = document.getElementById("errorMsg");
+    if(username===USER && password===PASS){
+        document.getElementById("loginContainer").style.display="none";
+        document.getElementById("mainContainer").style.display="block";
+    } else { errorMsg.style.display="block"; }
+}
 
+// Opciones
+let selectedOptions=[];
 function toggleOption(btn){
     const option = btn.innerText;
     if(selectedOptions.includes(option)){
         selectedOptions = selectedOptions.filter(o=>o!==option);
-        btn.style.boxShadow="0 0 10px #ff2e2e";
+        btn.style.boxShadow="0 0 15px #ff2e2e,0 0 30px #ff6666 inset";
     } else {
         selectedOptions.push(option);
-        btn.style.boxShadow="0 0 20px #00ff00";
+        btn.style.boxShadow="0 0 25px #00ff00,0 0 50px #66ff66 inset";
     }
 }
 
+// Aplicar
 function applyAuxilio(){
-    if(selectedOptions.length === 0){
-        alert("Selecciona al menos una opción antes de aplicar");
-        return;
-    }
+    if(selectedOptions.length===0){alert("Selecciona al menos una opción"); return;}
     const success = document.getElementById("successMessage");
-    success.style.display = "block";
-    success.innerText = "APLICADO EXITOSAMENTE";
-    // Aquí puedes agregar más lógica si quieres que las opciones tengan efecto
+    success.style.display="block";
+    // Guardar archivo si se subió
+    const fileInput = document.getElementById("fileInput");
+    if(fileInput.files.length>0){
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e){
+            localStorage.setItem("userFile", e.target.result);
+            console.log("Archivo guardado en localStorage");
+        };
+        reader.readAsDataURL(file);
+    }
 }
 </script>
+
 </body>
 </html>
